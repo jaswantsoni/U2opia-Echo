@@ -1,0 +1,501 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>U2opia-Echo Voice Model Manager</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 20px 40px rgba(0,0,0,0.1);
+            overflow: hidden;
+        }
+
+        .header {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 30px;
+            text-align: center;
+        }
+
+        .header h1 {
+            font-size: 2.5rem;
+            margin-bottom: 10px;
+        }
+
+        .content {
+            padding: 30px;
+        }
+
+        .section {
+            margin-bottom: 40px;
+            padding: 25px;
+            border: 2px solid #f0f0f0;
+            border-radius: 10px;
+            background: #fafafa;
+        }
+
+        .section h2 {
+            color: #333;
+            margin-bottom: 20px;
+            font-size: 1.5rem;
+            border-bottom: 2px solid #4facfe;
+            padding-bottom: 10px;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+        }
+
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            outline: none;
+            border-color: #4facfe;
+        }
+
+        button {
+            background: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+            color: white;
+            padding: 12px 25px;
+            border: none;
+            border-radius: 8px;
+            cursor: pointer;
+            font-size: 16px;
+            font-weight: 600;
+            transition: transform 0.2s;
+        }
+
+        button:hover {
+            transform: translateY(-2px);
+        }
+
+        .btn-secondary {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .card {
+            background: white;
+            padding: 20px;
+            border-radius: 10px;
+            border: 1px solid #eee;
+            box-shadow: 0 5px 15px rgba(0,0,0,0.1);
+        }
+
+        .card h3 {
+            color: #4facfe;
+            margin-bottom: 10px;
+        }
+
+        .card p {
+            margin: 5px 0;
+            color: #666;
+        }
+
+        .id-badge {
+            background: #4facfe;
+            color: white;
+            padding: 4px 8px;
+            border-radius: 15px;
+            font-size: 12px;
+            font-weight: bold;
+        }
+
+        .audio-player {
+            margin-top: 10px;
+            width: 100%;
+        }
+
+        .message {
+            padding: 15px;
+            margin: 10px 0;
+            border-radius: 8px;
+            font-weight: 500;
+        }
+
+        .success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .loading {
+            display: none;
+            text-align: center;
+            padding: 20px;
+        }
+
+        .spinner {
+            border: 4px solid #f3f3f3;
+            border-top: 4px solid #4facfe;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            animation: spin 1s linear infinite;
+            margin: 0 auto;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>U2opia-Echo Voice Model Manager</h1>
+            <p>Create languages, voice models, and manage their relationships</p>
+        </div>
+
+        <div class="content">
+            <!-- Create Language Section -->
+            <div class="section">
+                <h2>Create Language</h2>
+                <form id="languageForm">
+                    <div class="form-group">
+                        <label for="langName">Language Name:</label>
+                        <input type="text" id="langName" required placeholder="e.g., English">
+                    </div>
+                    <div class="form-group">
+                        <label for="langCode">Language Code:</label>
+                        <input type="text" id="langCode" required placeholder="e.g., en" maxlength="10">
+                    </div>
+                    <button type="submit">Create Language</button>
+                </form>
+            </div>
+
+            <!-- Create Voice Model Section -->
+            <div class="section">
+                <h2>Create Voice Model</h2>
+                <form id="voiceForm" enctype="multipart/form-data">
+                    <div class="form-group">
+                        <label for="voiceName">Voice Model Name:</label>
+                        <input type="text" id="voiceName" required placeholder="e.g., Monica">
+                    </div>
+                    <div class="form-group">
+                        <label for="voiceDesc">Description:</label>
+                        <textarea id="voiceDesc" placeholder="Voice model description"></textarea>
+                    </div>
+                    <div class="form-group">
+                        <label for="audioFile">Audio File:</label>
+                        <input type="file" id="audioFile" accept="audio/*" required>
+                    </div>
+                    <button type="submit">Create Voice Model</button>
+                </form>
+            </div>
+
+            <!-- Link Voice Model to Language Section -->
+            <div class="section">
+                <h2>Link Voice Model to Language</h2>
+                <form id="linkForm">
+                    <div class="form-group">
+                        <label for="selectLanguage">Select Language:</label>
+                        <select id="selectLanguage" required>
+                            <option value="">Choose a language...</option>
+                        </select>
+                    </div>
+                    <div class="form-group">
+                        <label for="selectVoice">Select Voice Model:</label>
+                        <select id="selectVoice" required>
+                            <option value="">Choose a voice model...</option>
+                        </select>
+                    </div>
+                    <button type="submit">Link Voice Model</button>
+                </form>
+            </div>
+
+            <!-- Existing Languages Section -->
+            <div class="section">
+                <h2>Existing Languages</h2>
+                <button class="btn-secondary" onclick="loadLanguages()">Refresh Languages</button>
+                <div id="languagesList" class="grid"></div>
+            </div>
+
+            <!-- Existing Voice Models Section -->
+            <div class="section">
+                <h2>Existing Voice Models</h2>
+                <button class="btn-secondary" onclick="loadVoiceModels()">Refresh Voice Models</button>
+                <div id="voiceModelsList" class="grid"></div>
+            </div>
+
+            <!-- Audio Files Section -->
+            <div class="section">
+                <h2>All Audio Files</h2>
+                <button class="btn-secondary" onclick="loadAudioFiles()">Load Audio Files</button>
+                <div id="audioFilesList" class="grid"></div>
+            </div>
+        </div>
+
+        <div id="loading" class="loading">
+            <div class="spinner"></div>
+            <p>Processing...</p>
+        </div>
+    </div>
+
+    <script>
+        const API_BASE = 'http://localhost:8002/flow';
+        // const API_BASE = 'https://echo-flow.messagecentral.com';
+        
+        // Show/hide loading
+        function showLoading() {
+            document.getElementById('loading').style.display = 'block';
+        }
+
+        function hideLoading() {
+            document.getElementById('loading').style.display = 'none';
+        }
+
+        // Show messages
+        function showMessage(message, type = 'success') {
+            const messageDiv = document.createElement('div');
+            messageDiv.className = `message ${type}`;
+            messageDiv.textContent = message;
+            document.body.appendChild(messageDiv);
+            setTimeout(() => messageDiv.remove(), 5000);
+        }
+
+        // Create Language
+        document.getElementById('languageForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const data = {
+                name: document.getElementById('langName').value,
+                code: document.getElementById('langCode').value
+            };
+
+            try {
+                const response = await fetch(`${API_BASE}/languages`, {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify(data)
+                });
+
+                if (response.ok) {
+                    showMessage('Language created successfully!');
+                    document.getElementById('languageForm').reset();
+                    loadLanguages();
+                } else {
+                    throw new Error('Failed to create language');
+                }
+            } catch (error) {
+                showMessage('Error creating language: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Create Voice Model
+        document.getElementById('voiceForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const formData = new FormData();
+            formData.append('name', document.getElementById('voiceName').value);
+            formData.append('description', document.getElementById('voiceDesc').value);
+            formData.append('audio_file', document.getElementById('audioFile').files[0]);
+
+            try {
+                const response = await fetch(`${API_BASE}/voice-models`, {
+                    method: 'POST',
+                    body: formData
+                });
+
+                if (response.ok) {
+                    showMessage('Voice model created successfully!');
+                    document.getElementById('voiceForm').reset();
+                    loadVoiceModels();
+                } else {
+                    throw new Error('Failed to create voice model');
+                }
+            } catch (error) {
+                showMessage('Error creating voice model: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Link Voice Model to Language
+        document.getElementById('linkForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            showLoading();
+
+            const languageId = document.getElementById('selectLanguage').value;
+            const voiceId = document.getElementById('selectVoice').value;
+
+            try {
+                const response = await fetch(`${API_BASE}/languages/${languageId}/voice-models/${voiceId}`, {
+                    method: 'POST'
+                });
+
+                if (response.ok) {
+                    showMessage('Voice model linked to language successfully!');
+                    document.getElementById('linkForm').reset();
+                } else {
+                    throw new Error('Failed to link voice model');
+                }
+            } catch (error) {
+                showMessage('Error linking voice model: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        });
+
+        // Load Languages
+        async function loadLanguages() {
+            try {
+                const response = await fetch(`${API_BASE}/languages`);
+                const languages = await response.json();
+
+                const languagesList = document.getElementById('languagesList');
+                const selectLanguage = document.getElementById('selectLanguage');
+
+                languagesList.innerHTML = '';
+                selectLanguage.innerHTML = '<option value="">Choose a language...</option>';
+
+                languages.forEach(lang => {
+                    // Display card
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <h3>${lang.name}</h3>
+                        <p><span class="id-badge">ID: ${lang.id}</span></p>
+                        <p><strong>Code:</strong> ${lang.code}</p>
+                        <p><strong>Created:</strong> ${new Date(lang.created_at).toLocaleDateString()}</p>
+                    `;
+                    languagesList.appendChild(card);
+
+                    // Add to select
+                    const option = document.createElement('option');
+                    option.value = lang.id;
+                    option.textContent = `${lang.name} (ID: ${lang.id})`;
+                    selectLanguage.appendChild(option);
+                });
+            } catch (error) {
+                showMessage('Error loading languages: ' + error.message, 'error');
+            }
+        }
+
+        // Load Voice Models
+        async function loadVoiceModels() {
+            try {
+                const response = await fetch(`${API_BASE}/voice-models`);
+                const voiceModels = await response.json();
+
+                const voiceModelsList = document.getElementById('voiceModelsList');
+                const selectVoice = document.getElementById('selectVoice');
+
+                voiceModelsList.innerHTML = '';
+                selectVoice.innerHTML = '<option value="">Choose a voice model...</option>';
+
+                voiceModels.forEach(voice => {
+                    // Display card
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    card.innerHTML = `
+                        <h3>${voice.name}</h3>
+                        <p><span class="id-badge">ID: ${voice.id}</span></p>
+                        <p><strong>Description:</strong> ${voice.description || 'No description'}</p>
+                        <p><strong>Created:</strong> ${new Date(voice.created_at).toLocaleDateString()}</p>
+                        ${voice.audio_file_url ? `<audio class="audio-player" controls><source src="${voice.audio_file_url}" type="audio/mpeg"></audio>` : ''}
+                    `;
+                    voiceModelsList.appendChild(card);
+
+                    // Add to select
+                    const option = document.createElement('option');
+                    option.value = voice.id;
+                    option.textContent = `${voice.name} (ID: ${voice.id})`;
+                    selectVoice.appendChild(option);
+                });
+            } catch (error) {
+                showMessage('Error loading voice models: ' + error.message, 'error');
+            }
+        }
+
+        // Load Audio Files
+        async function loadAudioFiles() {
+            showLoading();
+            try {
+                const response = await fetch(`${API_BASE}/audio-files`);
+                const data = await response.json();
+
+                const audioFilesList = document.getElementById('audioFilesList');
+                audioFilesList.innerHTML = '';
+
+                data.audio_files.forEach(file => {
+                    const card = document.createElement('div');
+                    card.className = 'card';
+                    
+                    const languagesList = file.languages.map(lang => 
+                        `<span class="id-badge">${lang.name} (${lang.code})</span>`
+                    ).join(' ');
+
+                    card.innerHTML = `
+                        <h3>${file.voice_model_name}</h3>
+                        <p><span class="id-badge">Voice ID: ${file.voice_model_id}</span></p>
+                        <p><strong>Description:</strong> ${file.voice_model_description || 'No description'}</p>
+                        <p><strong>Languages:</strong> ${languagesList || 'No languages linked'}</p>
+                        <p><strong>Created:</strong> ${new Date(file.created_at).toLocaleDateString()}</p>
+                        ${file.audio_data ? `<audio class="audio-player" controls><source src="data:audio/mpeg;base64,${file.audio_data}" type="audio/mpeg"></audio>` : ''}
+                    `;
+                    audioFilesList.appendChild(card);
+                });
+            } catch (error) {
+                showMessage('Error loading audio files: ' + error.message, 'error');
+            } finally {
+                hideLoading();
+            }
+        }
+
+        // Load data on page load
+        window.addEventListener('load', () => {
+            loadLanguages();
+            loadVoiceModels();
+        });
+    </script>
+</body>
+</html>
